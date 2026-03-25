@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus🍛Eats - Warm & Inviting Canteen</title>
+
+    <!-- Pleasant Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+    <!-- SECTION 1: WARM WELCOME LOADER -->
+    <div id="loader">
+        <div class="emoji-rotate" id="loader-emoji">🍛</div>
+        <div id="loader-text">Getting your canteen ready...</div>
+        <div class="progress-bar"><div class="progress-fill" id="loader-progress"></div></div>
+        <div class="float-emojis" id="loader-emojis">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- SECTION 3: NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo" id="logo">Campus<span>Eats</span></div>
+        <div class="nav-links">
+            <a href="#hero" class="nav-link">Home</a>
+            <a href="#menu" class="nav-link">Menu</a>
+            <a href="#tracker" class="nav-link">Track Order</a>
+        </div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="theme-btn">☀️</button>
+            <button class="cart-icon" id="cart-btn">🛒<span class="cart-badge" id="cart-badge">0</span></button>
+        </div>
+    </nav>
+
+    <!-- SECTION 2: HERO SECTION -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <div class="floating-badge">🌅 Serving Breakfast Now</div>
+            <h1 id="hero-title">Fresh Food,<br>Happy You. 🌿</h1>
+            <p class="subheading" id="hero-sub">Hot meals crafted with care, ready when you are.</p>
+            <div class="hero-btns" id="hero-btns">
+                <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">🍽 Start Ordering</button>
+                <button class="btn-outline" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">📋 View Menu</button>
+            </div>
+            <div class="hero-stats" id="hero-stats">
+                <div class="stat-pill">🍴 500+ Students Daily</div>
+                <div class="stat-pill">⚡ 10 Min Avg</div>
+                <div class="stat-pill">⭐ 4.8 Rated</div>
+            </div>
+        </div>
+        <div class="hero-canvas-container" id="hero-canvas"></div>
+    </section>
+
+    <!-- SECTION 4: MENU SECTION -->
+    <section class="menu-section" id="menu">
+        <div class="menu-header">
+            <span class="menu-label">WHAT'S COOKING TODAY</span>
+            <h2 id="menu-title">Our Menu 🍽️</h2>
+            <p>Made fresh every morning with love and good spices</p>
+        </div>
+        <div class="category-tabs" id="category-tabs">
+            <button class="tab-btn active" data-category="Breakfast">🫓 Breakfast</button>
+            <button class="tab-btn" data-category="Lunch">🍱 Lunch</button>
+            <button class="tab-btn" data-category="Snacks">🍟 Snacks</button>
+            <div class="tab-indicator"></div>
+        </div>
+        <div class="menu-grid" id="menu-grid">
+            <!-- Cards rendered via JS -->
+        </div>
+    </section>
+
+    <!-- SECTION 8: ORDER TRACKER -->
+    <section class="tracker-section" id="tracker" style="display:none;">
+        <div class="tracker-container">
+            <h2 class="tracker-title">Live Order Tracker 📡</h2>
+            <div class="token-pill" id="tracker-token">#C-107</div>
+            <div class="timer-display" id="tracker-timer" style="font-family:'Space Mono'; font-weight:700; font-size:36px; color:var(--saffron); margin-bottom: 8px;">12:00</div>
+            <p style="color:var(--text-muted); font-size:14px; margin-bottom: 24px;">● Live Updating</p>
+            <div class="tracker-pipeline">
+                <div class="pipeline-line"></div>
+                <!-- Status steps filled dynamically -->
+                <div class="pipeline-step active" data-status="confirmed" id="step-1">
+                    <div class="step-icon">✅</div>
+                    <div class="step-info">
+                        <div class="step-title">Order Confirmed</div>
+                        <div class="step-desc">Sent to kitchen</div>
+                    </div>
+                </div>
+                <div class="pipeline-step" data-status="preparing" id="step-2">
+                    <div class="step-icon" style="z-index: 3;">🍳</div>
+                    <div class="step-info">
+                        <div class="step-title">Preparing</div>
+                        <div class="step-desc">Cooking with love</div>
+                    </div>
+                </div>
+                <div class="pipeline-step" data-status="ready" id="step-3">
+                    <div class="step-icon">🔔</div>
+                    <div class="step-info">
+                        <div class="step-title">Ready for Pickup</div>
+                        <div class="step-desc">Come get your food!</div>
+                    </div>
+                </div>
+                <div class="pipeline-step" data-status="completed" id="step-4">
+                    <div class="step-icon">🎉</div>
+                    <div class="step-info">
+                        <div class="step-title">Completed</div>
+                        <div class="step-desc">Enjoy your meal</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-outline" style="margin-top: 40px; width: 100%;" onclick="newOrderFlow()">Order More Food</button>
+            <div id="past-orders-container" style="text-align:left; margin-top:32px; padding-top:24px; border-top:1px dashed var(--border-warm);"></div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: FOOD MODAL -->
+    <div class="modal-overlay" id="food-modal-overlay">
+        <div class="food-modal" id="food-modal">
+            <div class="food-modal-left">
+                <img src="" class="food-modal-img" id="modal-img" alt="Food">
+                <div class="food-modal-overlay-gradient"></div>
+                <div id="modal-3d-canvas"></div>
+                <button class="toggle-3d-btn" id="toggle-3d-btn">🔄 View 3D</button>
+            </div>
+            <div class="food-modal-right">
+                <button class="modal-close" id="modal-close">✕</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="card-badge" id="modal-badge" style="position:static;">Bestseller</span>
+                    <div class="veg-indicator" id="modal-veg"></div>
+                </div>
+                <h2 class="modal-title" id="modal-name">Food Name</h2>
+                <div class="modal-tagline" id="modal-tagline">A South Indian legend</div>
+                <p class="modal-desc" id="modal-desc">Description text...</p>
+                <div class="modal-rating">
+                    <span class="modal-stars">⭐⭐⭐⭐⭐</span>
+                    <span id="modal-rating-text">(4.8 · 124 reviews)</span>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-footer">
+                    <div class="modal-price" id="modal-price">₹0</div>
+                    <div class="qty-selector">
+                        <button class="qty-btn" id="modal-qty-dec">−</button>
+                        <span class="qty-val" id="modal-qty-val">1</span>
+                        <button class="qty-btn" id="modal-qty-inc">+</button>
+                    </div>
+                </div>
+                <button class="modal-add-btn" id="modal-add-btn">Add to Cart →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 6: CART DRAWER -->
+    <div class="cart-drawer-overlay" id="cart-overlay"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3>🛒 Your Order</h3>
+            <button class="modal-close" id="cart-close" style="position:static; font-size:20px;">✕</button>
+        </div>
+        <div class="cart-items-container" id="cart-items">
+            <!-- Empty state or Items -->
+            <div class="empty-cart">
+                <div class="empty-cart-emoji">🍽️</div>
+                <h4>Your cart is empty</h4>
+                <p>Add something delicious!</p>
+                <button class="btn-primary" onclick="document.getElementById('cart-close').click(); document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Browse Menu →</button>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="bill-row">
+                <span>Subtotal</span>
+                <span class="bill-price" id="cart-subtotal">₹0</span>
+            </div>
+            <div class="bill-row">
+                <span>GST (5%)</span>
+                <span class="bill-price" id="cart-tax">₹0</span>
+            </div>
+            <div class="bill-row">
+                <span>Platform Fee</span>
+                <span class="bill-price" id="cart-fee">₹5</span>
+            </div>
+            <div class="bill-row total">
+                <span>Total</span>
+                <span class="bill-price">₹<span id="cart-total">0</span> 🧡</span>
+            </div>
+            <button class="checkout-btn" id="checkout-btn">Proceed to Pay →</button>
+            <div class="secure-text">🔒 Secure payment · No hidden charges</div>
+        </div>
+    </div>
+
+    <!-- SECTION 7: PAYMENT MODAL -->
+    <div class="payment-modal" id="payment-modal">
+        <div class="payment-card">
+            <button class="modal-close" id="payment-close">✕</button>
+            <!-- Stage 1: Summary -->
+            <div class="payment-stage active" id="pay-stage-1">
+                <h2 style="font-family:'Nunito'; font-weight:800; font-size:28px; margin-bottom:16px;">Almost there! 🎉</h2>
+                <div class="bill-row total" style="justify-content:center; gap: 8px; border:none; margin-bottom:24px;">
+                    <span>Total:</span>
+                    <span class="bill-price" style="font-size:28px; color:var(--saffron);">₹<span id="pay-total">0</span></span>
+                </div>
+                <p style="text-align:left; font-size:14px; font-weight:600; color:var(--text-muted);">Select Payment Mode:</p>
+                <div class="payment-methods">
+                    <div class="pay-method selected" data-method="upi">
+                        <span class="pay-method-icon">📱</span>
+                        <span>UPI</span>
+                    </div>
+                    <div class="pay-method" data-method="card">
+                        <span class="pay-method-icon">💳</span>
+                        <span>Card</span>
+                    </div>
+                    <div class="pay-method" data-method="cash">
+                        <span class="pay-method-icon">💵</span>
+                        <span>Cash</span>
+                    </div>
+                </div>
+                <button class="checkout-btn" id="confirm-pay-btn" style="margin-top:0;">Pay Securely →</button>
+            </div>
+            
+            <!-- Stage 2: Processing -->
+            <div class="payment-stage" id="pay-stage-2">
+                <div class="process-ring">🍳</div>
+                <p style="font-family:'Lora',serif; font-style:italic; font-size:18px; color:var(--text-body);">Your order is being prepared...</p>
+            </div>
+
+            <!-- Stage 3: Success -->
+            <div class="payment-stage" id="pay-stage-3">
+                <svg class="success-check" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="var(--saffron)" stroke-width="6"/>
+                    <path fill="none" stroke="var(--saffron)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M 30 50 l 15 15 l 30 -30"/>
+                </svg>
+                <h2 style="font-family:'Nunito'; font-weight:900; font-size:28px; color:var(--text-heading); margin-bottom:8px;">Order Placed! 🎉</h2>
+                <div class="token-pill" id="success-token">#C-107</div>
+                <p style="font-family:'Lora',serif; font-style:italic; margin-bottom:24px; color:var(--text-muted);">Your meal is being prepared with love ❤️</p>
+                <p style="font-family:'Space Mono'; font-weight:700; color:var(--mint-fresh); margin-bottom:24px;">Ready in approx. 12 min ⏱</p>
+                <button class="btn-outline" style="width:100%; border-color:var(--saffron); color:var(--saffron);" onclick="showTracker()">Track My Order →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 9: ADMIN DASHBOARD -->
+    <div class="admin-dashboard" id="admin-dashboard">
+        <div class="admin-header">
+            <h1 style="font-weight:900;">🍽 Canteen Dashboard</h1>
+            <button class="btn-primary" onclick="closeAdmin()">Exit Admin</button>
+        </div>
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-card-title">📦 Orders Today</div>
+                <div class="stat-card-val" id="admin-stat-orders">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">💰 Revenue</div>
+                <div class="stat-card-val" id="admin-stat-revenue">₹0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">⏱ Avg Time</div>
+                <div class="stat-card-val">8 min</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">🔥 Active</div>
+                <div class="stat-card-val" id="admin-stat-active">0</div>
+            </div>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Items</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="admin-table-body">
+                <!-- Data populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="toast" id="toast">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">Item added!</span>
+    </div>
+
+    <!-- Main Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
